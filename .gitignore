@@ -6,4 +6,8 @@ obj/
 artifacts/
 downloads/
 *.log
-
+.venv/
+__pycache__/
+*.pyc
+*.spec
+!SeedomLauncher.spec
