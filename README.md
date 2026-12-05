@@ -1,82 +1,78 @@
-# SeedomLauncher
+<div align="center">
+  <img src="assets/Seedom-wordmark.svg" alt="Seedom" width="360">
+  <h1>Seedom Launcher</h1>
+  <p>拾点 VFX 的安装、启动与基础维护，一处完成。</p>
+  <p><strong>Windows x64 · Seedom VFX 1.1.1</strong></p>
+  <p><a href="https://github.com/DingBuDoa/SeedomLauncher/releases/latest/download/SeedomLauncher.exe"><strong>下载 Windows 安装器</strong></a></p>
+</div>
 
-SeedomVFX 的独立 Windows 启动器项目。
+Seedom Launcher 是面向 Windows 的独立安装器和启动器。运行一个 EXE，即可下载并安装拾点 VFX，之后也能从欢迎界面启动软件、检查文件完整性或卸载。
 
-当前提供可运行的在线安装器：欢迎页、安装设置、确认安装、进度与完成页。
-点击“开始安装”会真实下载官方分卷，校验、解压并应用内置补丁，最终安装 SeedomVFX 1.1.1。
-安装目录必须为空，不接管现有便携版。安装完成后可启动软件。
+## 安装流程
 
-## 构建与预览
+安装器从官方 GitHub Release 下载 Seedom VFX 文件，校验每个分卷后合并并解压，再应用官方 1.1.1 补丁。整个过程显示下载速度、进度和预计剩余时间。
 
-在 Windows PowerShell 中运行 `./build.ps1`，生成 `artifacts/python/SeedomLauncher.exe`。
-使用 Python + PySide6，PyInstaller 打包成单文件 EXE。
-运行打包后的 EXE 不需要另装 Python、Qt 或 .NET。
+```mermaid
+flowchart LR
+    A[选择安装位置] --> B[下载并校验]
+    B --> C[安装 Seedom VFX 1.1.1]
+    C --> D[启动或管理软件]
+```
 
-源码开发需要 Python 3.13，先创建虚拟环境并安装依赖：
+安装器会在全部校验通过后才提交安装。取消或下载失败时保留缓存用于续传；安装成功后自动清理约 3.6 GB 的分卷缓存。可以选择创建桌面快捷方式。
+
+## 已安装后的管理
+
+启动器会识别自己的安装目录，并显示熟悉的 Seedom 欢迎页。页面提供三个居中的操作：
+
+- **启动拾点**：直接使用软件自带的 Python 环境启动。
+- **检查文件完整性**：按官方发行清单和补丁清单逐项核对 SHA-256，并报告缺失或更改的文件。
+- **卸载拾点**：确认后删除该安装目录、安装缓存和启动器创建的桌面快捷方式。
+
+完整性检查目前负责发现并报告问题，损坏文件的自动修复和版本更新正在后续开发中。
+
+## 下载与安全
+
+- 下载官方 Seedom VFX 1.1.0 的两个分卷，并应用官方 1.1.1 补丁。
+- 在使用前核对分卷、合并包和补丁的 SHA-256。
+- 支持并发下载、断点续传、失败重试和取消。
+- 仅安装到空目录，不接管已有的便携版或其他文件。
+- 遵循系统 HTTP/HTTPS 代理设置。网络加速器需覆盖启动器进程及 GitHub Release 下载域名。
+
+## 下载
+
+从 [GitHub Releases](https://github.com/DingBuDoa/SeedomLauncher/releases/latest) 下载 `SeedomLauncher.exe`。安装器以单文件形式发布，无需另外安装 Python、Qt 或 .NET。
+
+## 从源码构建
+
+需要 Windows x64 和 Python 3.13。在 PowerShell 中运行：
 
 ```powershell
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
+./build.ps1
+```
+
+构建产物位于 `artifacts/python/SeedomLauncher.exe`。开发界面可运行：
+
+```powershell
 .venv/Scripts/python.exe src/launcher.py
 ```
 
-然后运行 `./build.ps1` 打包。也可以用 `./build.ps1 -Python C:/path/to/python.exe` 指定构建环境。
-PySide6 / Qt 使用 LGPLv3 / GPLv3 / 商业许可；发布时需遵守适用许可条款，来源：https://www.qt.io/qt-for-python 。
-
-`assets/Seedom-wordmark.svg` 是根据提供的 Logo 图片描摹生成的矢量路径，
-界面通过 Qt SVG 直接显示，缩放时不依赖位图或字体。
-官方 1.1.1 补丁已内置，构建时和安装时均检查 SHA-256。
-
-## 安装行为
-
-- 下载官方 v1.1.0 的两个完整包分卷，合并后应用内置 v1.1.1 补丁；界面展示最终安装版本 1.1.1。
-- 固定分卷大小与 SHA-256、合并包 SHA-256、补丁 SHA-256，验证后才使用。
-- 断点续传、失败重试、取消保留下载；支持不提供 Range 的服务器自动重新下载。
-- 两个分卷同时下载，显示总下载速度与预计下载剩余时间（不含后续校验、解压和安装）；续传缓存不计入实时网速。跟随系统 HTTP/HTTPS 代理配置；加速器需覆盖安装器与 GitHub Release 下载域名。
-- 在目标目录同盘的临时文件夹完成解压与补丁验证，最后移动到空安装目录。
-- 可选桌面快捷方式指向安装目录中的启动器 EXE，带应用图标；不覆盖同名快捷方式。
-- 已安装启动器再次打开后显示欢迎界面，并在中央竖向排列启动、完整性检查和卸载按钮。
-- 完整性检查对照安装包和补丁清单逐文件核对 SHA-256，列出缺失或更改的文件。
-- 卸载前会确认，并在启动器退出后删除该安装目录、下载缓存及其创建的桌面快捷方式。
-- 下载缓存：安装中位于 `<安装目录>/.seedom-downloads/1.1.1/`，取消或失败后保留以便续传，安装成功后自动清理。
-- 安装日志：`%LOCALAPPDATA%/SeedomLauncher/installer.log`。
-- 源码运行支持界面开发；实际安装请使用打包 EXE，确保能复制独立启动器。
-
-修复缺失文件、重装和启动器自身更新仍待后续实现。
+实际安装需要使用打包后的 EXE，因为安装完成时它会被复制到软件目录，作为启动器入口。
 
 ## 验证
+
+运行本地小文件测试：
 
 ```powershell
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
 
-测试通过本地 HTTP 小分卷验证续传、损坏检测、取消、目录保护、真实内置补丁、
-补丁备份回退、快捷方式创建和后台安装界面。测试不下载 3.61 GB 正式包；
-尚未完成真实完整包的端到端安装及解算测试。
+测试覆盖断点续传、损坏文件拒绝、取消、安装目录保护、内置补丁、完整性核对、卸载计划和安装界面。测试不下载 3.61 GB 的正式软件包；完整包端到端安装尚未验证。
 
-## 计划功能
+## 技术与许可
 
-- 在线下载并安装 SeedomVFX，显示下载进度，支持断点续传。
-- 提供带图标的启动入口与桌面快捷方式。
-- 检查软件文件完整性并报告缺失或损坏文件。
-- 卸载安装器管理的版本。
-- 修复缺失文件、更新、重装和启动器自更新仍在后续计划中。
-- 通过独立下载清单获取组件版本、下载地址、大小及 SHA-256。
+界面使用 Python、PySide6 和 SVG，使用 PyInstaller 打包。PySide6/Qt 采用 LGPLv3、GPLv3 或商业许可，发布时需遵守适用条款，详见 [Qt for Python 许可说明](https://www.qt.io/qt-for-python)。
 
-## 开发方向
-
-使用 Python + PySide6，面向 Windows x64，独立于主程序的 Python 环境。
-主程序、Python 环境和求解工具按组件管理。
-启动器只管理自身安装的软件，不覆盖或接管已有便携版。
-
-## 与主程序的关系
-
-主程序仓库：https://github.com/DingBuDoa/Seedom
-
-此项目独立开发、构建和发布，不包含主程序源码或运行库。
-测试阶段使用独立安装目录和下载清单，不修改主程序现有更新入口。
-
-## 目录
-
-- `src/launcher.py`：启动器界面与页面交互。
-- `docs/`：设计文档。
+本项目与 [Seedom 主程序](https://github.com/DingBuDoa/Seedom) 独立开发，不包含主程序源码或运行库。
